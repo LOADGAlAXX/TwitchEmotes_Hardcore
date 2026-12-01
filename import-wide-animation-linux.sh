@@ -49,7 +49,7 @@ else
 fi
 (( ${#frames[@]} > 0 )) || { echo "Error: frame selection is empty." >&2; exit 1; }
 
-magick "${frames[@]}" -resize "96x24" -background none -gravity center -append "$image_appended"
+magick "${frames[@]}" -resize "72x32" -background none -gravity center -append "$image_appended"
 
 orig_h=$(magick identify -ping -format '%h' "$image_appended")
 orig_w=$(magick identify -ping -format '%w' "$image_appended")

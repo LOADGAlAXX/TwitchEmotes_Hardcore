@@ -237,3 +237,5 @@ TwitchEmotes_animation_metadata[basePath .. "ass11.tga"] = {["nFrames"] = 241, [
 TwitchEmotes_animation_metadata[basePath .. "Degloved.tga"] = {["nFrames"] = 108, ["frameWidth"] = 93, ["frameHeight"] = 32, ["imageWidth"] = 93, ["imageHeight"] = 4096, ["framerate"] = 18}
 TwitchEmotes_animation_metadata[basePath .. "Buddy.tga"] = {["nFrames"] = 1, ["frameWidth"] = 54, ["frameHeight"] = 32, ["imageWidth"] = 54, ["imageHeight"] = 32, ["framerate"] = 18}
 TwitchEmotes_animation_metadata[basePath .. "ohne.tga"] = {["nFrames"] = 30, ["frameWidth"] = 32, ["frameHeight"] = 32, ["imageWidth"] = 32, ["imageHeight"] = 1024, ["framerate"] = 10}
+TwitchEmotes_animation_metadata[basePath .. "cokebert.tga"] = {["nFrames"] = 99, ["frameWidth"] = 96, ["frameHeight"] = 32, ["imageWidth"] = 96, ["imageHeight"] = 4096, ["framerate"] = 18}
+TwitchEmotes_animation_metadata[basePath .. "gigabert.tga"] = {["nFrames"] = 84, ["frameWidth"] = 72, ["frameHeight"] = 32, ["imageWidth"] = 72, ["imageHeight"] = 4096, ["framerate"] = 18}

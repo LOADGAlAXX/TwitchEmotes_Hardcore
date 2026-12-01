@@ -219,3 +219,134 @@ function TwitchEmotesAnimator_UpdateEmoteInFontString(fontstring, widthOverride,
 end
 
 hardcore_startup();
+
+
+-- Hardcore-only animation driver.
+-- The shared animator only discovers TwitchEmotes\Emotes assets, so this
+-- separately discovers Hardcore lines without modifying shared dependency files.
+do
+    local HardcoreAnimationDriver = CreateFrame("Frame")
+    local hardcoreElapsed = 0
+    local chattynatorElapsed = 1
+    local hookedChattynatorFrames = setmetatable({}, { __mode = "k" })
+    local hookedMirrorFrames = setmetatable({}, { __mode = "k" })
+
+    local function Hardcore_UpdateLine(line, width, height)
+        if not line or (line.IsForbidden and line:IsForbidden()) then return end
+        if type(TwitchEmotesAnimator_UpdateEmoteInFontString) ~= "function" then return end
+
+        local ok, txt = pcall(line.GetText, line)
+        if not ok or type(txt) ~= "string" then return end
+        if not txt:find("Interface\\AddOns\\TwitchEmotes_Hardcore\\emotes\\", 1, true) then return end
+
+        pcall(TwitchEmotesAnimator_UpdateEmoteInFontString, line, width, height)
+    end
+
+    local function Hardcore_UpdateVisibleLines(frame, width, height)
+        if not frame or (frame.IsForbidden and frame:IsForbidden()) then return end
+        if frame.IsShown and not frame:IsShown() then return end
+
+        local lines = frame.visibleLines
+        if type(lines) ~= "table" then return end
+
+        for i = 1, #lines do
+            local line = lines[i]
+            if line and (not line.IsShown or line:IsShown()) then
+                Hardcore_UpdateLine(line, width, height)
+            end
+        end
+    end
+
+    local function Hardcore_GetEllesmereMirror(source)
+        local modules = EllesmereUI and EllesmereUI._ModuleNS
+        local module = type(modules) == "table" and modules.EllesmereUIChat
+        local windows = type(module) == "table" and module._chatWins
+        local window = type(windows) == "table" and windows[source]
+        local mirror = type(window) == "table" and window.smf
+
+        if type(mirror) == "table"
+            and type(mirror.IsShown) == "function"
+            and not (mirror.IsForbidden and mirror:IsForbidden())
+            and mirror:IsShown()
+            and type(mirror.visibleLines) == "table" then
+            return mirror
+        end
+        return nil
+    end
+
+    local function Hardcore_UpdateBlizzardAndEllesmere()
+        if type(CHAT_FRAMES) ~= "table" then return end
+
+        for _, frameName in ipairs(CHAT_FRAMES) do
+            local source = _G[frameName]
+            if source and not (source.IsForbidden and source:IsForbidden()) then
+                local mirror = Hardcore_GetEllesmereMirror(source)
+                if mirror then
+                    if not hookedMirrorFrames[mirror]
+                        and type(mirror.AddOnDisplayRefreshedCallback) == "function" then
+                        hookedMirrorFrames[mirror] = true
+                        pcall(mirror.AddOnDisplayRefreshedCallback, mirror, function()
+                            if Emoticons_Settings and Emoticons_Settings["ENABLE_ANIMATEDEMOTES"] then
+                                Hardcore_UpdateVisibleLines(mirror)
+                            end
+                        end)
+                    end
+                    -- Keep Ellesmere's own texture dimensions.
+                    Hardcore_UpdateVisibleLines(mirror)
+                else
+                    Hardcore_UpdateVisibleLines(source, 28, 28)
+                end
+            end
+        end
+    end
+
+    local function Hardcore_UpdateChattynator()
+        local api = Chattynator and Chattynator.API
+        if type(api) ~= "table" or type(api.GetHyperlinkHandler) ~= "function" then return end
+
+        local ok, handler = pcall(api.GetHyperlinkHandler)
+        if not ok or not handler or (handler.IsForbidden and handler:IsForbidden()) then return end
+        if type(handler.GetChildren) ~= "function" then return end
+
+        local childrenOK, children = pcall(function()
+            return { handler:GetChildren() }
+        end)
+        if not childrenOK then return end
+
+        for _, window in ipairs(children) do
+            if window and not (window.IsForbidden and window:IsForbidden()) then
+                local frame = window.ScrollingMessages
+                if frame and type(frame.Render) == "function"
+                    and type(frame.visibleLines) == "table"
+                    and not (frame.IsForbidden and frame:IsForbidden()) then
+
+                    if not hookedChattynatorFrames[frame] then
+                        hookedChattynatorFrames[frame] = true
+                        pcall(hooksecurefunc, frame, "Render", function()
+                            if Emoticons_Settings and Emoticons_Settings["ENABLE_ANIMATEDEMOTES"] then
+                                Hardcore_UpdateVisibleLines(frame)
+                            end
+                        end)
+                    end
+                    -- Keep Chattynator's own texture dimensions.
+                    Hardcore_UpdateVisibleLines(frame)
+                end
+            end
+        end
+    end
+
+    HardcoreAnimationDriver:SetScript("OnUpdate", function(self, elapsed)
+        if not Emoticons_Settings or not Emoticons_Settings["ENABLE_ANIMATEDEMOTES"] then return end
+
+        hardcoreElapsed = hardcoreElapsed + elapsed
+        chattynatorElapsed = chattynatorElapsed + elapsed
+        if hardcoreElapsed < 0.033 then return end
+        hardcoreElapsed = 0
+
+        Hardcore_UpdateBlizzardAndEllesmere()
+        if chattynatorElapsed >= 1 then
+            chattynatorElapsed = 0
+            Hardcore_UpdateChattynator()
+        end
+    end)
+end
