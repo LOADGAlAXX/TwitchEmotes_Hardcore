@@ -46,7 +46,7 @@ fi
 
 version="${version}-${stage}"
 archive="dist/TwitchEmotes_Hardcore-${version}.zip"
-changelog="$version - update for the update to TwitchEmotes v2 also includes chattynator and ellesmere fixes too i guess | added cokebert, gigabert"
+changelog="$version - fix for newly introduced error spam"
 
 # Require a clean working tree.
 if [[ -n "$(git status --porcelain)" ]]; then

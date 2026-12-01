@@ -220,10 +220,6 @@ end
 
 hardcore_startup();
 
-
--- Hardcore-only animation driver.
--- The shared animator only discovers TwitchEmotes\Emotes assets, so this
--- separately discovers Hardcore lines without modifying shared dependency files.
 do
     local HardcoreAnimationDriver = CreateFrame("Frame")
     local hardcoreElapsed = 0
@@ -236,7 +232,14 @@ do
         if type(TwitchEmotesAnimator_UpdateEmoteInFontString) ~= "function" then return end
 
         local ok, txt = pcall(line.GetText, line)
-        if not ok or type(txt) ~= "string" then return end
+        if not ok then return end
+
+        if type(issecretvalue) == "function" then
+            local secretOK, isSecret = pcall(issecretvalue, txt)
+            if not secretOK or isSecret then return end
+        end
+
+        if type(txt) ~= "string" then return end
         if not txt:find("Interface\\AddOns\\TwitchEmotes_Hardcore\\emotes\\", 1, true) then return end
 
         pcall(TwitchEmotesAnimator_UpdateEmoteInFontString, line, width, height)
