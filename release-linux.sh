@@ -46,7 +46,7 @@ fi
 
 version="${version}-${stage}"
 archive="dist/TwitchEmotes_Hardcore-${version}.zip"
-changelog="$version - fix for newly introduced error spam"
+changelog="$version - added KEKDrunk, KEKN"
 
 # Require a clean working tree.
 if [[ -n "$(git status --porcelain)" ]]; then

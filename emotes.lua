@@ -329,4 +329,6 @@ hardcore_emotes = {
     ["ohne"] = basePath .. "ohne.tga:28:28",
     ["cokebert"] = basePath .. "cokebert.tga:56:28",
     ["gigabert"] = basePath .. "gigabert.tga:56:28",
+    ["KEKN"] = basePath .. "KEKN.tga:56:28",
+    ["KEKDrunk"] = basePath .. "KEKDrunk.tga:56:28",
 	}

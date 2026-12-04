@@ -1,6 +1,6 @@
 ## Interface: 11506, 20505, 50500, 120001, 16001
-## Version: 1.12.2
-## Title: |cFF8000FF TwitchEmotes Hardcore v1.12.2 |r
+## Version: 1.12.3
+## Title: |cFF8000FF TwitchEmotes Hardcore v1.12.3 |r
 ## IconTexture: Interface/Addons/TwitchEmotes_Hardcore/emotes/KEKSerious.tga
 ## Dependencies: TwitchEmotes
 emotes.lua
